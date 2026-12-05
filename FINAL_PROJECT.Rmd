@@ -69,6 +69,91 @@ gg_miss_span(dane,
              var = longweight_w1w5,
              span_every = 500,
              facet = gndr)
+
+```
+
+```{r}
+##
+library(dplyr)
+library(ggplot2)
+library(naniar)
+library(finalfit)
+library(VIM)
+library(dlookr)
+
+surowe_dane <- dane
+#zamieniamy kody braków (zapisane jako liczby: 9, 66, 77, 88, 99, 999) na NA
+dane <- surowe_dane %>%                               
+  select(
+    w5dq4, w5dq5, w5dq6, w5dq7, w5dq8, w5dq9, w5dq10, w5dq11,
+    w5dq12_1, w5dq12_2, w5dq12_3, w5dq12_4,
+    w5dq13,
+    age, gndr, eisced, mnactic, cntry
+  ) %>%
+  mutate(
+    age     = ifelse(age == 999, NA, age),
+    gndr    = ifelse(gndr == 9, NA, gndr),
+    eisced  = ifelse(eisced %in% c(77, 88, 99), NA, eisced),
+    mnactic = ifelse(mnactic %in% c(77, 88, 99), NA, mnactic),
+    w5dq4   = ifelse(w5dq4 == 99, NA, w5dq4),
+    w5dq5   = ifelse(w5dq5 %in% c(66, 99), NA, w5dq5),
+    w5dq6   = ifelse(w5dq6 == 99, NA, w5dq6),
+    w5dq7   = ifelse(w5dq7 %in% c(66, 99), NA, w5dq7),
+    w5dq8   = ifelse(w5dq8 %in% c(66, 99), NA, w5dq8),
+    w5dq9   = ifelse(w5dq9 %in% c(66, 99), NA, w5dq9),
+    w5dq10  = ifelse(w5dq10 %in% c(66, 99), NA, w5dq10),
+    w5dq11  = ifelse(w5dq11 == 9, NA, w5dq11),
+    w5dq13  = ifelse(w5dq13 == 99, NA, w5dq13)
+  )
+
+# 2. Sprawdzenie kompletności i wizualizacja braków
+procent <- prop_complete_var(dane) * 100              ## Liczy procent kolumn całkowicie bez braków NA
+procent                                             
+
+naniar::vis_miss(dane)                                ## Rysuje ogólną mapę braków danych w tabeli 'dane'
+naniar::gg_miss_upset(dane)                           ## Pokazuje najczęstsze współwystępowanie braków między kolumnami
+
+dane %>%                                              ## Bierze tabelę 'dane' do sprawdzenia wzorca braków
+  select(w5dq4, w5dq5, w5dq8, w5dq9, w5dq13, age, eisced) %>% 
+  finalfit::missing_pattern()                         ## Rysuje macierz wzorców braków danych
+
+ggplot(dane, aes(x = age, y = w5dq13)) +               ## Tworzy wykres dla wieku (X) i komfortu z AI (Y)
+  geom_miss_point() +                                 ## Zaznacza brakujące wartości na marginesach wykresu
+  labs(                                             
+    title = "Wzorce braków danych: wiek a komfort z AI (w5dq13)",
+    x = "Wiek (age)",                                
+    y = "Komfort z AI w zadaniach administracyjnych (w5dq13)"    
+  )                                                 
+
+# 3. Imputacja braków metodą Hot-Deck
+dane <- hotdeck(                                      ## Uzupełnia braki NA wartościami od podobnych rekordów
+  dane,                                             
+  domain_var = c("cntry", "gndr"),                    ## Dopasowuje sąsiada w ramach kraju i płci
+  imp_var = FALSE                                    
+)                                                     
+
+naniar::vis_miss(dane)                               ## Weryfikuje mapę braków po imputacji - WYKRES
+
+# 4. Analiza wartości odstających, skośności i kategoryzacja
+#Wybór tych zmiennych łączy demografię (age) z kompetencjami AI (w5dq4) i akceptacją AI w pracy (w5dq13),
+#pozwalając szybko ocenić rozkład i skrajne wartości przed dalszą analizą.
+
+par(mfrow = c(1, 3))                                  
+boxplot(dane$age, main = "Wiek (age)", col = "salmon")                    ## Wykres pudełkowy dla wieku
+boxplot(dane$w5dq13, main = "Komfort AI adm. (w5dq13)", col = "lightblue") ## Wykres pudełkowy dla komfortu z AI
+boxplot(dane$w5dq4, main = "Umiejętność AI tekst (w5dq4)", col = "lightgreen") ## Wykres pudełkowy dla umiejętności AI
+par(mfrow = c(1, 1))                             
+
+dlookr::find_skewness(dane %>% select(age, w5dq13, w5dq4), value = TRUE) ## Liczy współczynnik skośności dla wybranych zmiennych
+
+# Kategoryzujemy wiek na 4 grupy kwantylowe, aby ułatwić porównania między grupami wiekowymi
+dane$age_kat <- binning(                             
+  dane$age,                                          
+  nbins = 4,                                        
+  type = "quantile",                               
+  labels = c("18-42", "43-55", "56-67", "68+")     
+)                                                    
+summary(dane$age_kat)
 ```
 
  ##tu powinny byc zapiski z mojej galezi
