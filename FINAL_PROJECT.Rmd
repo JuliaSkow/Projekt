@@ -179,3 +179,104 @@ dane %>%
 ```
 
  ##tu powinny byc zapiski z mojej galezi
+ 
+```{r}
+library(dplyr)
+library(ggplot2)
+library(scales)
+
+dane %>%
+  # 1. Usunięcie braków danych (NA w płci oraz 9 = "No answer" w w5dq11)
+  filter(!is.na(gndr), gndr %in% c(1, 2), !is.na(w5dq11), w5dq11 != 9) %>%
+  # 2. Zamiana liczb na czytelne etykiety (faktory) zgodnie z codebookiem
+  mutate(
+    gndr = factor(gndr, levels = c(1, 2), labels = c("Mężczyźni", "Kobiety")),
+    w5dq11 = factor(
+      w5dq11,
+      levels = c(1, 2, 3, 4, 5),
+      labels = c(
+        "Tak, wszystkie zawody są zagrożone",
+        "Tak, niektóre zawody są zagrożone",
+        "Nie, AI nie stanowi zagrożenia",
+        "Nie wiem, czy AI stanowi zagrożenie",
+        "Nigdy nie pracowałem/am"
+      )
+    )
+  ) %>%
+  # 3. Rysowanie wykresu skumulowanego do 100%
+  ggplot(aes(x = gndr, fill = w5dq11)) +
+  geom_bar(position = "fill", width = 0.6) +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_brewer(palette = "RdYlBu") +
+  labs(
+    x = "Płeć",
+    y = "Odsetek respondentów",
+    fill = "Ocena ryzyka AI"
+  ) +
+  theme_minimal()
+
+
+
+```
+rename kolumn
+```{r}
+dane_ren <- dane %>%
+  rename(ai_umiej_tekst = w5dq4,
+         ai_czest_tekst = w5dq5,
+         ai_umiej_obraz = w5dq6,
+         ai_czest_obraz = w5dq7,
+         ai_czest_praca = w5dq8,
+         ai_ochrona_danych = w5dq9,
+         ai_rozpoznawanie = w5dq10,
+         ai_ryzyko_praca = w5dq11,
+         ai_rola_asystent = w5dq12_1,
+         ai_rola_partner = w5dq12_2,
+         ai_rola_szef = w5dq12_3,
+         ai_rola_brak = w5dq12_4,
+         ai_komfort_admin = w5dq13,
+         wiek = age,
+         plec = gndr,
+         wyksztalcenie = eisced,
+         aktywnosc_zaw = mnactic,
+         kraj = cntry,
+         wiek_kat = age_kat
+  )
+
+
+```
+
+
+```{r}
+
+dane_ren %>%
+  filter(!is.na(plec), plec %in% c(1, 2), !is.na(ai_ryzyko_praca), ai_ryzyko_praca != 9) %>%
+  mutate(
+    plec = factor(plec, levels = c(1, 2), labels = c("Mężczyźni", "Kobiety")),
+    ai_ryzyko_praca = factor(
+      ai_ryzyko_praca,
+      levels = c(1, 2, 3, 4, 5),
+      labels = c(
+        "Tak, wszystkie zawody są zagrożone",
+        "Tak, niektóre zawody są zagrożone",
+        "Nie, AI nie stanowi zagrożenia",
+        "Nie wiem, czy AI stanowi zagrożenie",
+        "Nigdy nie pracowałem/am"
+      )
+    )
+  ) %>%
+  ggplot(aes(x = plec, fill = ai_ryzyko_praca)) +
+  geom_bar(position = "fill", width = 0.6) +
+  scale_y_continuous(labels = percent_format()) +
+  scale_fill_brewer(palette = "RdYlBu") +
+  labs(
+    x = "Płeć",
+    y = "Odsetek respondentów",
+    fill = "Ocena ryzyka AI"
+  ) +
+  theme_minimal()
+
+```
+
+
+
+
