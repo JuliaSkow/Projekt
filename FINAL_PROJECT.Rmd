@@ -23,6 +23,7 @@ library(tidyverse)
 library(naniar)
 library(misty)
 library(mvnmle)
+library(ggplot2)
 dane <- read_csv("CRON3w5e01_1.csv")
 n_miss(dane)
 ```
@@ -154,6 +155,27 @@ dane$age_kat <- binning(
   labels = c("18-42", "43-55", "56-67", "68+")     
 )                                                    
 summary(dane$age_kat)
+```
+
+
+```{r}
+##NIEZBĘDNY KOD
+ggplot(dane, aes(x=age_kat, y=w5dq13)) +
+  geom_boxplot(fill = "lightblue") +
+  labs(
+    title = "Komfort z AI w zadaniach administracyjnych (w5dq13) w podziale na grupy wiekowe",
+     x= "Grupa wiekowa (age_kat)",
+    y= "Komfort z AI (w5dq13)", 
+  )
+# Obliczamy średnią, medianę i odchylenie standardowe komfortu z AI (w5dq13) w podziale na grupy wiekowe
+dane %>%
+  group_by(age_kat) %>%
+  summarise(
+    srednia_komfortu = mean(w5dq13, na.rm = TRUE),
+    mediana_komfortu = median(w5dq13, na.rm = TRUE),
+    odchylenie_standardowe = sd(w5dq13, na.rm = TRUE)
+  )  
+      
 ```
 
  ##tu powinny byc zapiski z mojej galezi
