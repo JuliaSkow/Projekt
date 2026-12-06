@@ -23,23 +23,40 @@ library(tidyverse)
 library(naniar)
 library(misty)
 library(mvnmle)
-<<<<<<< HEAD
-library(VIM) 
-=======
 library(ggplot2)
->>>>>>> origin/main
+library(ggridges)
+library(VIM) 
+library(dlookr)
+
+library(ggplot2)
+
 dane <- read_csv("CRON3w5e01_1.csv")
 n_miss(dane)
 ```
+# Wprowadzenie
 
-# 1.  WPROWADZENIE
-Nasze dane pochodzą ze strony:
-DOTYCZĄ:
-  
-# 2. Porządkowanie i czyszczenie danych
+**Cel projektu:** Analiza kompetencji, wykorzystania oraz akceptacji sztucznej inteligencji (AI) w środowisku pracy w powiązaniu z cechami społeczno-demograficznymi respondentów.
 
-Liczba braków w danych to `r n_miss(dane)`,
-co stanowi `r pct_miss(dane)` % wszystkich danych.
+**Uzasadnienie biznesowe:** Wdrożenie AI przynosi realne zwroty dopiero wtedy, gdy pracownicy potrafią bezpiecznie i efektywnie korzystać z nowych narzędzi, rozumieją kwestie ochrony danych oraz akceptują zmiany w sposobie wykonywania zadań. Wyniki analizy wspierają działy HR, kadrę zarządzającą oraz firmy szkoleniowe w planowaniu szkoleń i zarządzaniu zmianą.
+
+**Struktura raportu:** Raport obejmuje wprowadzenie i pytania badawcze, opis zmiennych, porządkowanie i walidację danych, wizualizację, statystyki opisowe, wnioskowanie statystyczne oraz wnioski i rekomendacje biznesowe.
+
+**Dane:** Zbiór `CRON3w5e01_1.csv` zawiera `r nrow(surowe_dane)` wierszy oraz `r ncol(surowe_dane)` kolumn.
+
+## Pytania badawcze
+
+* Jaki jest deklarowany poziom umiejętności korzystania z AI do tworzenia tekstów i obrazów?
+* Jak często respondenci korzystają z AI do wykonywania wybranych zadań?
+* Czy wiek wiąże się z deklarowanymi umiejętnościami i częstotliwością korzystania z AI?
+* Czy poziom wykształcenia różnicuje kompetencje związane z AI?
+* Jaki jest poziom akceptacji AI w rolach: asystenta, współpracownika, przełożonego oraz brak akceptacji?
+* Czy respondenci różnią się komfortem przekazywania AI zadań administracyjnych?
+* Jak oceniane jest zagrożenie miejsc pracy przez AI w branży?
+
+## Opis danych
+
+* **Zmienne główne (AI):** `w5dq4` (umiejętność tworzenia tekstów), `w5dq5` (częstotliwość tworzenia tekstów), `w5dq6` (umiejętność tworzenia obrazów), `w5dq7` (częstotliwość tworzenia obrazów), `w5dq8` (wykorzystanie AI w pracy), `w5dq9` (ochrona danych przy AI), `w5dq10` (rozpoznawanie treści AI), `w5dq11` (zagrożenie miejsc pracy w branży), `w5dq12_1`–`w5dq12_4` (akceptacja ról AI / brak akceptacji), `w5dq13` (komfort przy zadaniach administracyjnych).
+* **Zmienne społeczno-demograficzne:** `age` (wiek), `gndr` (płeć), `eisced` (poziom wykształcenia), `mnactic` (główna aktywność w ostatnich 7 dniach), `cntry` (kraj zamieszkania).
 
 ```{r}
 gg_miss_var(dane)
@@ -171,7 +188,7 @@ dane$age_kat <- binning(
   nbins = 4,                                        
   type = "quantile",                               
   labels = c("18-42", "43-55", "56-67", "68+")     
-)                                                    
+)                                                     
 summary(dane$age_kat)
 ```
 
@@ -193,8 +210,25 @@ dane %>%
     mediana_komfortu = median(w5dq13, na.rm = TRUE),
     odchylenie_standardowe = sd(w5dq13, na.rm = TRUE)
   )  
-      
+  
+             
+             
+       
+```
+
+
+```{r}
+
+
+ggplot(dane_robocze, aes(x = w5dq13, y = age_kat, fill = age_kat)) +
+  geom_density_ridges(alpha = 0.8, scale = 1.1, show.legend = FALSE) +
+  labs(
+    title = "Rozkład komfortu z AI w zadaniach administracyjnych (w5dq13) wg wieku",
+    x = "Poziom komfortu (w5dq13)",
+    y = "Grupa wiekowa"
+  ) +
+  theme_minimal()
 ```
 
  ##tu powinny byc zapiski z mojej galezi
->>>>>>> origin/main
+
